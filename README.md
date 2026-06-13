@@ -134,18 +134,13 @@ rtt compare .
 **Sample skeleton output for one file:**
 
 ```
-# rtt/bench.py [python]
-imports: os, random, re, dataclasses.dataclass, dataclasses.field, pathlib.Path, typing.Optional, rtt.RepoIndex, rtt.Symbol
-class BenchQuestion
-class QuestionResult
-class BenchReport
-  def heuristic_score(self) -> float
-  def heuristic_by_kind(self) -> dict[str, tuple[int, int]]
-  def heuristic_failing(self) -> list[QuestionResult]
-  def llm_score(self) -> Optional[float]
-def generate_questions(repo: RepoIndex) -> list[BenchQuestion]
-def score_heuristic(questions: list[BenchQuestion], repo: RepoIndex) -> list[QuestionResult]
-def run_bench(path: str, use_llm: bool, llm_sample: int) -> BenchReport
+# rtt/formatter.py [python]
+imports: datetime, json, dataclasses.asdict, rtt.RepoIndex, rtt.FileIndex, rtt.Symbol
+def format_text(repo: RepoIndex) -> str
+def format_json(repo: RepoIndex) -> str
+def format_text_with_header(repo: RepoIndex, token_count: int) -> str
+def format_file_text(file_index: FileIndex) -> str
+def format_markdown(repo: RepoIndex) -> str
 ```
 
 ---
@@ -157,19 +152,8 @@ def run_bench(path: str, use_llm: bool, llm_sample: int) -> BenchReport
 | Raw codebase | 6,464,961 tokens |
 | rtt skeleton | 585,421 tokens |
 | Reduction | **90.9%** |
-| Heuristic bench score | **100.0%** (13,665 / 13,670 questions) |
 | Audit coverage (Python) | **99.9%** (34,454 / 34,480 symbols) |
 | Audit coverage (JavaScript) | **97.9%** (46 / 47 symbols) |
-
-The heuristic bench auto-generates factual questions from the index - parameter names,
-return types, method lists, imports - and verifies every answer appears in the skeleton.
-100% means no structural information was lost in compression.
-
-A separate controlled accuracy test asks Claude structural questions about code, once
-with full source and once with the skeleton, then uses Claude-as-judge to verify
-correctness. The skeleton scores **90%** on this test - matching the full source on
-every question except those involving imports defined inside function bodies (a
-structural limitation: rtt only captures top-level imports by design).
 
 ---
 
@@ -253,17 +237,6 @@ Show token reduction statistics with a per-file breakdown.
 rtt compare .
 rtt compare . --diff HEAD~3..HEAD    # token delta for a git range
 ```
-
-### `rtt bench`
-
-Measure how much structural information the skeleton retains.
-
-```
-rtt bench .                        # heuristic only, free, instant
-rtt bench . --llm --sample 30      # semantic equivalence via Claude
-```
-
-The `--llm` mode requires `ANTHROPIC_API_KEY` and `pip install "reducethemtokens[llm]"`.
 
 ### `rtt audit`
 

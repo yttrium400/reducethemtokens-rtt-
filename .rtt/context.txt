@@ -1,4 +1,4 @@
-# rtt index | generated 2026-05-16 21:25 | 42 files | 7728 tokens
+# rtt index | generated 2026-06-13 18:48 | 38 files | 6221 tokens
 # If this looks outdated, ask the user to run: rtt update
 # rtt/__init__.py [python]
 imports: dataclasses.dataclass, dataclasses.field, typing.Optional
@@ -43,43 +43,6 @@ def _check_signature(sym: Symbol, source: bytes, lang: str) -> Optional[Signatur
 def audit_file(filepath: str) -> Optional[FileAudit]
 def audit_repo(path: str) -> AuditReport
 
-# rtt/bench.py [python]
-imports: os, random, re, dataclasses.dataclass, dataclasses.field, pathlib.Path, typing.Optional, rtt.RepoIndex, rtt.Symbol, rtt.extractor.extract_repo, rtt.formatter.format_file_text
-class BenchQuestion
-class QuestionResult
-class LLMQuestionResult
-class BenchReport
-  def heuristic_score(self) -> float
-  def heuristic_by_kind(self) -> dict[str, tuple[int, int]]  # Returns {kind: (passed, total)} for each question kind.
-  def heuristic_failing(self) -> list[QuestionResult]
-  def llm_score(self) -> Optional[float]
-  def llm_failing(self) -> list[LLMQuestionResult]
-def _flatten(symbols: list[Symbol]) -> list[Symbol]
-def _extract_outer_params(sig: str) -> str  # Return the content between the outermost () in the signature.
-def _split_params(params_block: str) -> list[str]  # Split a params string by top-level commas, respecting nested brackets.
-def _param_names(sig: str) -> list[str]  # Extract parameter names from a function signature, handling nested parens.
-def _return_type(sig: str) -> Optional[str]  # Extract the return type token from a function signature.
-def generate_questions(repo: RepoIndex) -> list[BenchQuestion]  # Auto-generate factual questions from the repo index.
-def _symbol_lines(symbol: str, skeleton: str) -> str  # Return the full signature for this symbol, including multi-line params.
-def _is_type_definition(class_name: str, line: str) -> bool  # True when `line` defines (not merely references) class_name.
-def _class_block(class_name: str, skeleton: str) -> str  # Return every definition block for class_name (class, struct, impl, trait…).
-def _imports_line(skeleton: str) -> str
-def score_heuristic(questions: list[BenchQuestion], repo: RepoIndex) -> list[QuestionResult]  # Check each question by searching the skeleton text for expected terms.
-def _sample_questions(questions: list[BenchQuestion], n: int) -> list[BenchQuestion]  # Sample n questions evenly across kinds.
-def _ask_claude(client, question: str, context: str) -> str
-def _judge_equivalence(client, question: str, answer_a: str, answer_b: str) -> tuple[bool, str]  # Ask Claude Haiku whether two answers convey equivalent information.
-def score_llm(
-    questions: list[BenchQuestion],
-    repo: RepoIndex,
-    repo_path: str,
-    sample_size: int,
-) -> list[LLMQuestionResult]  # Run LLM semantic equivalence eval using Claude.
-def run_bench(
-    path: str,
-    use_llm: bool = False,
-    llm_sample: int = 20,
-) -> BenchReport
-
 # rtt/cache.py [python]
 imports: json, pathlib.Path, typing.Optional, rtt.FileIndex, rtt.Symbol
 def _symbol_from_dict(d: dict) -> Symbol
@@ -118,12 +81,6 @@ def compare(
 )  # Show token reduction stats before and after compression.
 def _compare_snapshot(path: str, top: int)
 def _compare_git(path: str, diff_range: str, top: int)
-def bench(
-    path: str = typer.Argument(".", help="Path to repo or directory"),
-    llm: bool = typer.Option(False, "--llm", help="Also run LLM semantic equivalence eval (requires ANTHROPIC_API_KEY)"),
-    sample: int = typer.Option(20, "--sample", "-n", help="Questions to send to LLM (--llm only)"),
-    show_failing: bool = typer.Option(False, "--show-failing", help="Print details of every failing question"),
-)  # Benchmark how much information the skeleton retains vs full source.
 def audit(
     path: str = typer.Argument(".", help="Path to repo or directory"),
     show_passing: bool = typer.Option(False, "--show-passing", help="Also list files with no issues"),
@@ -459,18 +416,6 @@ class TestRepoAudit
   def test_fixtures_dir_100_percent(self, tmp_path)  # Audit a repo containing all fixture files - expect 100% coverage.
   def test_self_audit_100_percent(self)  # rtt should achieve 100% on its own source code.
 
-# tests/test_accuracy_controlled.py [python]
-imports: os, textwrap, tempfile, pathlib.Path, pytest
-def _ask(client, question: str, context: str, context_label: str) -> str
-def _judge(client, question: str, ground_truth_answer: str, test_answer: str) -> tuple[bool, str]
-def test_skeleton_correctness(tmp_path, capsys)
-
-# tests/test_agent_workflow.py [python]
-imports: os, textwrap, pathlib.Path, pytest
-def _ask_once(client, question: str, skeleton: str | None) -> dict  # Single API call. Returns whether agent wanted files and its token usage.
-def _batch_judge(client, rows: list[dict]) -> dict[int, str]  # One call to judge answer quality for all questions. Returns {idx: GOOD|PARTIAL|W
-def test_agent_workflow(capsys)
-
 # tests/test_audit.py [python]
 imports: textwrap, tempfile, os, rtt.audit.audit_file, rtt.audit.audit_repo, rtt.audit._flatten_rtt_symbols, rtt.audit._check_signature, rtt.Symbol
 def write_temp(content: str, suffix: str) -> str
@@ -486,52 +431,6 @@ def test_signature_missing_parens()
 def test_class_signature_no_parens_ok()
 def test_flatten_nested()
 def test_audit_repo_on_self(tmp_path)
-
-# tests/test_bench.py [python]
-imports: textwrap, tempfile, os, pathlib.Path, pytest, rtt.FileIndex, rtt.Symbol, rtt.bench.BenchQuestion, rtt.bench.generate_questions, rtt.bench.score_heuristic, rtt.bench._param_names, rtt.bench._return_type, rtt.bench._symbol_lines, rtt.bench._class_block, rtt.bench._imports_line, rtt.bench.run_bench, rtt.bench._split_params, rtt.bench._extract_outer_params, rtt.extractor.extract_repo, rtt.formatter.format_file_text
-class TestParamNames
-  def test_basic_params(self)
-  def test_skips_self(self)
-  def test_skips_cls(self)
-  def test_star_args(self)
-  def test_default_values(self)
-  def test_no_params(self)
-  def test_go_style(self)
-  def test_rust_style(self)
-  def test_nested_default_does_not_pollute(self)
-  def test_split_params_respects_nesting(self)
-class TestReturnType
-  def test_simple(self)
-  def test_optional(self)
-  def test_custom_type(self)
-  def test_none_filtered(self)
-  def test_primitives_returned(self)
-  def test_no_arrow(self)
-  def test_go_style_post_paren(self)
-class TestSkeletonSearchHelpers
-  def test_symbol_lines_function(self)
-  def test_symbol_lines_method(self)
-  def test_class_block_captures_children(self)
-  def test_imports_line(self)
-  def test_imports_line_missing(self)
-class TestQuestionGeneration
-  def _make_repo(self, code: str, lang: str = "python") -> tuple
-  def test_generates_params_question(self, tmp_path)
-  def test_generates_return_type_question(self, tmp_path)
-  def test_generates_methods_question(self, tmp_path)
-  def test_generates_imports_question(self, tmp_path)
-  def test_no_params_question_for_self_only(self, tmp_path)
-  def test_no_imports_question_for_single_import(self, tmp_path)
-class TestHeuristicScoring
-  def test_params_pass(self, tmp_path)
-  def test_return_type_pass(self, tmp_path)
-  def test_methods_pass(self, tmp_path)
-  def test_imports_pass(self, tmp_path)
-  def test_detects_missing_term(self)  # Manually constructed failing question.
-  def test_score_property(self, tmp_path)
-class TestBenchOnFixtures
-  def test_fixtures_100_percent(self, tmp_path)  # All fixture files should achieve 100% on the heuristic bench.
-  def test_self_bench_100_percent(self)  # rtt's own source should score 100% on the heuristic bench.
 
 # tests/test_cli.py [python]
 imports: json, pathlib.Path, pytest, typer.testing.CliRunner, rtt.cli.app

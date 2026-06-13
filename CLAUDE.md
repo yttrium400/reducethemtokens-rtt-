@@ -7,15 +7,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 # Install for development
 pip install -e ".[dev]"          # core + test deps
-pip install -e ".[dev,llm]"      # also installs anthropic for accuracy tests
 
 # Run tests
-pytest tests/                    # all tests (91, ~0.3s)
+pytest tests/                    # all tests (~0.3s)
 pytest tests/test_extractor.py   # single file
 pytest tests/ -k "test_python"   # single test by name
-
-# Controlled accuracy test (requires API key)
-ANTHROPIC_API_KEY=... pytest tests/test_accuracy_controlled.py -v -s
 
 # Build and publish
 python -m build
@@ -24,7 +20,6 @@ twine upload dist/*
 # Use the CLI from source
 rtt index .
 rtt install .
-rtt bench .
 ```
 
 ## Architecture
@@ -62,8 +57,7 @@ Non-test files score `10_000 + n_symbols`; test files score `0 + n_symbols`. Fil
 ## Tests
 
 - `tests/test_extractor.py` - per-language extraction, uses `_extract_file()` on inline tempfile code
-- `tests/test_accuracy.py` - heuristic bench on fixture files in `tests/fixtures/`
-- `tests/test_accuracy_controlled.py` - LLM-judge test, skipped without `ANTHROPIC_API_KEY`
+- `tests/test_accuracy.py` - heuristic accuracy check on fixture files in `tests/fixtures/`
 - `tests/fixtures/` - canonical multi-language samples used across test files
 
 ## Notes

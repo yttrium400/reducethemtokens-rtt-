@@ -34,12 +34,6 @@ pytest tests/test_extractor.py       # extraction only
 pytest tests/ -k "test_python"       # single test by name
 ```
 
-The controlled accuracy test requires an API key and is skipped by default:
-
-```bash
-ANTHROPIC_API_KEY=... pytest tests/test_accuracy_controlled.py -v -s
-```
-
 ## Submitting a PR
 
 - Keep the scope tight - one issue per PR

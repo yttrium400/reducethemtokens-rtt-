@@ -69,7 +69,6 @@ All notable changes to this project are documented here.
 - Staleness header in `.rtt/context.txt`: first two lines show the generation timestamp and file count so agents can detect an outdated index without reading the full file.
 - `rtt update --diff`: shows which symbols were added or removed since the last update.
 - CI/CD workflow documentation in README for teams where not every contributor has rtt installed.
-- `tests/test_accuracy_controlled.py`: controlled accuracy test using Claude as judge (requires `ANTHROPIC_API_KEY`).
 
 ---
 
@@ -95,7 +94,6 @@ All notable changes to this project are documented here.
 - `rtt index`: extract imports, function signatures, class hierarchies, and method lists from Python, JavaScript, TypeScript, Go, Rust, Java, C, C++, and Ruby using tree-sitter.
 
 - `rtt compare`: show token reduction stats with per-file breakdown.
-- `rtt bench`: heuristic benchmark measuring information retention (parameter names, return types, method lists, imports).
 - `rtt audit`: symbol coverage and signature correctness verification.
 - `rtt view`: render skeleton as markdown in a pager.
 - Per-file content-hash cache for fast subsequent runs.
